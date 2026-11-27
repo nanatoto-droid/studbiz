@@ -1,15 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Directory{% endblock %}
 {% block content %}
-<h1>Business directory</h1>
-<p class="muted">Approved student businesses only. You are not shown in your own directory.</p>
+
+<div class="flex-between" style="margin-bottom:16px;">
+    <div>
+        <h1 style="margin-bottom:4px;">Business directory</h1>
+        <p class="muted" style="margin:0;">Approved student businesses across Kenya.</p>
+    </div>
+    {% if is_public_view %}
+        <a class="btn btn-mint" href="{% url 'accounts:register' %}">Join the directory</a>
+    {% endif %}
+</div>
+
+{% if is_public_view %}
+    <div class="public-banner">
+        <p>You are browsing as a guest. To connect with a business, sign in first.</p>
+        <div class="actions">
+            <a class="btn btn-small" href="{% url 'accounts:login' %}">Sign in</a>
+            <a class="btn btn-small btn-mint" href="{% url 'accounts:register' %}">Register</a>
+        </div>
+    </div>
+{% endif %}
 
 <div class="card">
-    <form method="get" class="flex-between">
-        <p>
-            <label for="q">Search</label>
-            <input type="text" id="q" name="q" value="{{ q }}" placeholder="Name, category, university">
-        </p>
+    <form method="get" class="filter-bar">
+        <p style="flex:1;min-width:200px;"><label for="q">Search</label><input type="text" id="q" name="q" value="{{ q }}" placeholder="Name, category, university"></p>
         <p>
             <label for="category">Category</label>
             <select id="category" name="category">
@@ -19,56 +34,65 @@
                 {% endfor %}
             </select>
         </p>
-        <p>
-            <label for="university">University</label>
-            <input type="text" id="university" name="university" value="{{ university }}">
-        </p>
+        <p><label for="university">University</label><input type="text" id="university" name="university" value="{{ university }}"></p>
         <p><button type="submit">Filter</button></p>
     </form>
 </div>
 
-<div class="card">
-    <h2>Results ({{ businesses|length }})</h2>
-    {% if businesses %}
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Name</th><th>Category</th><th>University</th><th></th></tr></thead>
-                <tbody>
-                    {% for b in businesses %}
-                        <tr>
-                            <td><a href="{% url 'network:directory_detail' b.id %}">{{ b.name }}</a></td>
-                            <td>{{ b.category }}</td>
-                            <td>{{ b.university }}</td>
-                            <td>
-                                {% if b.id in accepted_ids %}
-                                    <span class="muted">Partner</span>
-                                {% else %}
-                                    <a class="btn btn-small" href="{% url 'network:directory_detail' b.id %}">View</a>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <p class="muted">No approved businesses match your search.</p>
-    {% endif %}
-</div>
+<div class="section-heading"><h2>Results ({{ businesses|length }})</h2></div>
 
-<div class="card">
-    <h2>Suggestions for you</h2>
-    {% if suggestions %}
-        <ul>
-            {% for b in suggestions %}
-                <li>
-                    <a href="{% url 'network:directory_detail' b.id %}">{{ b.name }}</a>
-                    &mdash; {{ b.category }} &mdash; {{ b.university }}
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p class="muted">No suggestions right now.</p>
-    {% endif %}
-</div>
+{% if businesses %}
+    <div class="business-grid">
+        {% for b in businesses %}
+            <article class="business-card business-card--image">
+                {% if b.has_image %}
+                    <div class="business-image"><img src="{{ b.image_url }}" alt="{{ b.name }}"></div>
+                {% else %}
+                    <div class="business-image business-image--fallback"><span>{{ b.name|slice:":2"|upper }}</span></div>
+                {% endif %}
+                <span class="tag">{{ b.category }}</span>
+                <h3>{{ b.name }}</h3>
+                <p class="business-meta"><strong>University:</strong> {{ b.university }}</p>
+                {% if b.description %}<p class="business-desc">{{ b.description }}</p>{% endif %}
+                <div class="actions">
+                    <a class="btn btn-small btn-secondary" href="{% url 'network:directory_detail' b.id %}">View profile</a>
+                    {% if is_public_view %}
+                        <a class="btn btn-small btn-mint" href="{% url 'accounts:login' %}">Connect</a>
+                    {% elif b.id in accepted_ids %}
+                        <span class="tag tag-sky">Partner</span>
+                    {% else %}
+                        <a class="btn btn-small btn-mint" href="{% url 'network:directory_detail' b.id %}">Connect</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card"><div class="empty"><strong>No approved businesses match your search.</strong>Try a different search, or check back soon.</div></div>
+{% endif %}
+
+{% if suggestions %}
+    <div class="section-heading" style="margin-top:32px;">
+        <h2>Suggested for you</h2>
+        <p>Same category or university as your business.</p>
+    </div>
+    <div class="business-grid">
+        {% for b in suggestions %}
+            <article class="business-card business-card--image">
+                {% if b.has_image %}
+                    <div class="business-image"><img src="{{ b.image_url }}" alt="{{ b.name }}"></div>
+                {% else %}
+                    <div class="business-image business-image--fallback"><span>{{ b.name|slice:":2"|upper }}</span></div>
+                {% endif %}
+                <span class="tag tag-sky">{{ b.category }}</span>
+                <h3>{{ b.name }}</h3>
+                <p class="business-meta"><strong>University:</strong> {{ b.university }}</p>
+                <div class="actions">
+                    <a class="btn btn-small" href="{% url 'network:directory_detail' b.id %}">View</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% endif %}
+
 {% endblock %}

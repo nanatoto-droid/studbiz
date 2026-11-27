@@ -1,20 +1,13 @@
-# config/settings.py
-# Django settings for the Student Business Platform.
 
 from pathlib import Path
 import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SECURITY WARNING: keep the secret key secret in production.
 SECRET_KEY = "dev-only-change-me-in-production-1234567890"
-
-# SECURITY WARNING: don't run with debug True in production.
 DEBUG = True
-
 ALLOWED_HOSTS = []
 
-# Applications installed in this project.
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -22,7 +15,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # Our three apps.
     "accounts",
     "business",
     "network",
@@ -51,7 +43,6 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                # Our custom context processor: pending request count for navbar.
                 "network.context_processors.pending_requests_count",
             ],
         },
@@ -60,7 +51,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Database: SQLite, stored in project root.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -80,16 +70,15 @@ TIME_ZONE = "Africa/Nairobi"
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS). No external CDNs.
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"   # used by collectstatic in deployment
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Login/logout redirects.
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "business:dashboard"
 LOGOUT_REDIRECT_URL = "accounts:login"
-
-

@@ -1,11 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1>{{ business.name }} &mdash; Dashboard</h1>
-<p class="muted">All amounts in KES.</p>
+
+<div class="flex-between" style="margin-bottom:8px;">
+    <div>
+        <h1 style="margin-bottom:4px;">{{ business.name }}</h1>
+        <p class="muted" style="margin:0;">All amounts in KES &middot; {{ business.category }} &middot; {{ business.university }}</p>
+    </div>
+</div>
 
 <div class="page-actions">
-    <a class="btn" href="{% url 'business:sale_add' %}">Record a sale</a>
+    <a class="btn btn-mint" href="{% url 'business:sale_add' %}">Record a sale</a>
     <a class="btn" href="{% url 'business:expense_add' %}">Record an expense</a>
     <a class="btn btn-secondary" href="{% url 'business:product_add' %}">Add product</a>
 </div>
@@ -39,11 +44,7 @@
                 <thead><tr><th>Product</th><th>Quantity sold</th><th>Revenue (KES)</th></tr></thead>
                 <tbody>
                     {% for row in top_sellers %}
-                        <tr>
-                            <td>{{ row.product__name }}</td>
-                            <td>{{ row.qty }}</td>
-                            <td>{{ row.revenue }}</td>
-                        </tr>
+                        <tr><td>{{ row.product__name }}</td><td>{{ row.qty }}</td><td>{{ row.revenue }}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -76,14 +77,12 @@
     {% if suggested %}
         <ul>
             {% for b in suggested %}
-                <li>
-                    <a href="{% url 'network:directory_detail' b.id %}">{{ b.name }}</a>
-                    &mdash; {{ b.category }} &mdash; {{ b.university }}
-                </li>
+                <li><a href="{% url 'network:directory_detail' b.id %}">{{ b.name }}</a> &mdash; {{ b.category }} &mdash; {{ b.university }}</li>
             {% endfor %}
         </ul>
     {% else %}
         <p class="muted">No suggestions right now.</p>
     {% endif %}
 </div>
+
 {% endblock %}

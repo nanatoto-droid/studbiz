@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Set up your business{% endblock %}
+{% block content %}
+
+<div class="auth-wrap">
+    <aside class="auth-side">
+        <div>
+            <a href="{% url 'accounts:home' %}" class="brand" style="text-decoration:none;">
+                <span class="brand-mark">SB</span>
+                <span class="brand-text">StudentBiz<span class="brand-dot">.</span>KE</span>
+            </a>
+            <h2 style="margin-top:24px;">Almost there.</h2>
+            <p>Set up your business details. You can add a logo or shop photo now, or update it any time from your profile.</p>
+        </div>
+        <ul>
+            <li>Your business appears in the directory once approved</li>
+            <li>You can change every field later from your profile</li>
+            <li>An image makes your card stand out</li>
+            <li>Only approved partners can see your phone number</li>
+        </ul>
+    </aside>
+
+    <section class="auth-card">
+        <h1>Create your business profile</h1>
+        <p style="margin:0 0 8px 0;">
+            <a class="auth-back" href="{% url 'network:directory' %}">Skip for now →</a>
+        </p>
+        <p class="lead">All fields except description and image are required.</p>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                <p>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                    {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+                </p>
+            {% endfor %}
+            <button type="submit">Save and continue</button>
+        </form>
+    </section>
+</div>
+
+{% endblock %}

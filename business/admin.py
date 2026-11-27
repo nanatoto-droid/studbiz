@@ -1,17 +1,30 @@
 # business/admin.py
-# Only Business is registered here. Product, Sale, Expense are NOT registered.
-
 from django.contrib import admin
 from django.contrib import messages
-from .models import Business, Product, Sale, Expense
+from django.utils.html import format_html
+from .models import Business
 
 
 @admin.register(Business)
 class BusinessAdmin(admin.ModelAdmin):
-    list_display = ("name", "owner", "category", "university", "is_approved")
+    list_display = ("name", "owner", "category", "university", "is_approved", "has_logo")
     list_filter = ("category", "university", "is_approved")
     search_fields = ("name", "owner__username", "university")
+    readonly_fields = ("image_preview",)
     actions = ["approve_businesses", "withdraw_approval", "delete_with_accounts"]
+
+    def has_logo(self, obj):
+        return "Yes" if obj.image else "—"
+    has_logo.short_description = "Logo"
+
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" style="max-height:180px;border-radius:8px;" />',
+                obj.image.url,
+            )
+        return "No image uploaded."
+    image_preview.short_description = "Current image"
 
     def approve_businesses(self, request, queryset):
         updated = queryset.update(is_approved=True)
@@ -24,11 +37,8 @@ class BusinessAdmin(admin.ModelAdmin):
     withdraw_approval.short_description = "Withdraw approval (set to pending)"
 
     def delete_with_accounts(self, request, queryset):
-        # Deleting the Business cascades to its owner's records.
-        # Also delete the owner Users so accounts are cleaned up.
         owners = [b.owner_id for b in queryset]
         count = queryset.count()
-        # Delete users; Business cascade handles the rest.
         from django.contrib.auth import get_user_model
         User = get_user_model()
         User.objects.filter(id__in=owners).delete()
@@ -36,4 +46,3 @@ class BusinessAdmin(admin.ModelAdmin):
     delete_with_accounts.short_description = "Delete selected listings with their accounts"
 
 
-# NOTE: Do NOT register Product, Sale or Expense.

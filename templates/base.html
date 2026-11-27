@@ -3,23 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Student Business Platform{% endblock %}</title>
+    <title>{% block title %}StudentBiz Kenya{% endblock %}</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <header class="site-header">
         <div class="container header-inner">
-            <a href="{% url 'business:dashboard' %}" class="brand">StudentBiz Kenya</a>
+            <a href="{% url 'accounts:home' %}" class="brand">
+                <span class="brand-mark">SB</span>
+                <span class="brand-text">StudentBiz<span class="brand-dot">.</span>KE</span>
+            </a>
+
             {% if user.is_authenticated and not user.is_staff %}
                 <nav class="main-nav">
+                    <a href="{% url 'accounts:about' %}">About</a>
                     <a href="{% url 'business:dashboard' %}">Dashboard</a>
                     <a href="{% url 'business:product_list' %}">Products</a>
                     <a href="{% url 'business:sale_list' %}">Sales</a>
                     <a href="{% url 'business:expense_list' %}">Expenses</a>
                     <a href="{% url 'network:directory' %}">Directory</a>
-                    <a href="{% url 'network:request_list' %}">Requests ({{ pending_requests_count }})</a>
+                    <a href="{% url 'network:request_list' %}">
+                        Requests{% if pending_requests_count %} <span class="nav-badge">{{ pending_requests_count }}</span>{% endif %}
+                    </a>
                     <a href="{% url 'accounts:profile' %}">Profile</a>
+                    {% if not user.business %}
+                    <a href="{% url 'accounts:setup_business' %}" class="nav-cta">Start business</a>
+                    {% endif %}
                     <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
                         {% csrf_token %}
                         <button type="submit" class="link-button">Logout</button>
@@ -28,6 +38,7 @@
             {% elif user.is_authenticated and user.is_staff %}
                 <nav class="main-nav">
                     <a href="/admin/">Admin</a>
+                    <a href="{% url 'network:directory' %}">Directory</a>
                     <a href="{% url 'accounts:profile' %}">Profile</a>
                     <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
                         {% csrf_token %}
@@ -36,8 +47,11 @@
                 </nav>
             {% else %}
                 <nav class="main-nav">
-                    <a href="{% url 'accounts:login' %}">Login</a>
-                    <a href="{% url 'accounts:register' %}">Register</a>
+                    <a href="{% url 'accounts:home' %}">Home</a>
+                    <a href="{% url 'network:directory' %}">Directory</a>
+                    <a href="{% url 'accounts:about' %}">About</a>
+                    <a href="{% url 'accounts:login' %}" class="nav-ghost">Sign in</a>
+                    <a href="{% url 'accounts:register' %}" class="nav-cta">Get started</a>
                 </nav>
             {% endif %}
         </div>
@@ -51,13 +65,13 @@
                 {% endfor %}
             </ul>
         {% endif %}
-
         {% block content %}{% endblock %}
     </main>
 
     <footer class="site-footer">
-        <div class="container">
-            <p>Student Business Platform &mdash; Kenya &mdash; All prices in KES</p>
+        <div class="container footer-inner">
+            <p><strong>StudentBiz KE</strong> &mdash; Built for Kenyan student entrepreneurs.</p>
+            <p class="muted">All amounts in KES &middot; Timezone Africa/Nairobi</p>
         </div>
     </footer>
 </body>

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}StudentBiz KE — Grow your student business{% endblock %}
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            Grow your<br>
+            student business<br>
+            <span class="accent">together.</span>
+        </h1>
+        <p class="hero-sub">
+            Track products, sales, and expenses in one place. Discover other approved
+            student businesses across Kenya and partner with them to grow further.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-mint" href="{% url 'accounts:register' %}">Create your business</a>
+            <a class="btn btn-secondary" href="{% url 'accounts:login' %}">Sign in</a>
+        </div>
+        <p class="muted" style="margin-top:32px; font-weight:700;">
+            {{ total_approved }} approved student business{{ total_approved|pluralize:"es" }} already on the platform.
+        </p>
+    </div>
+</section>
+
+<div class="section-heading">
+    <h2>Businesses signing up</h2>
+    <p>Approved student businesses on the platform right now.</p>
+</div>
+
+{% if featured %}
+    <div class="business-grid">
+        {% for b in featured %}
+            <article class="business-card business-card--image">
+                {% if b.has_image %}
+                    <div class="business-image">
+                        <img src="{{ b.image_url }}" alt="{{ b.name }}">
+                    </div>
+                {% else %}
+                    <div class="business-image business-image--fallback">
+                        <span>{{ b.name|slice:":2"|upper }}</span>
+                    </div>
+                {% endif %}
+                <span class="tag">{{ b.category }}</span>
+                <h3>{{ b.name }}</h3>
+                <p class="business-meta"><strong>University:</strong> {{ b.university }}</p>
+                {% if b.description %}<p class="business-desc">{{ b.description }}</p>{% endif %}
+                <div class="actions">
+                    <a class="btn btn-small" href="{% url 'network:directory_detail' b.id %}">View profile</a>
+                    <a class="btn btn-small btn-mint" href="{% url 'network:send_request' b.id %}">Connect</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <div class="empty">
+            <strong>No approved businesses yet.</strong>
+            Be the first — <a href="{% url 'accounts:register' %}">register your business</a>.
+        </div>
+    </div>
+{% endif %}
+
+<div class="section-heading" style="margin-top:80px;">
+    <h2>Why join?</h2>
+</div>
+
+<div class="business-grid">
+    <div class="business-card" style="padding: 32px;">
+        <span class="tag tag-sky" style="margin-bottom: 16px;">Management</span>
+        <h3>Know your numbers</h3>
+        <p class="business-desc" style="margin-left:0; margin-right:0; margin-bottom:0;">Sales, expenses, and net profit for week, month, and all time — in one dashboard.</p>
+    </div>
+    <div class="business-card" style="padding: 32px;">
+        <span class="tag tag-sky" style="margin-bottom: 16px;">Stock</span>
+        <h3>Never oversell</h3>
+        <p class="business-desc" style="margin-left:0; margin-right:0; margin-bottom:0;">Sales reduce stock automatically. Low-stock alerts tell you what to restock.</p>
+    </div>
+    <div class="business-card" style="padding: 32px;">
+        <span class="tag tag-sky" style="margin-bottom: 16px;">Networking</span>
+        <h3>Find partners</h3>
+        <p class="business-desc" style="margin-left:0; margin-right:0; margin-bottom:0;">Browse approved businesses, send a short message, partner up when you accept.</p>
+    </div>
+</div>
+
+<div class="card" style="text-align:center; margin-top: 60px; background: transparent; border: none;">
+    <h2 style="font-size: 3rem; margin-bottom: 24px;">Ready to start?</h2>
+    <div class="actions" style="justify-content:center;">
+        <a class="btn btn-mint" href="{% url 'accounts:register' %}">Register now</a>
+        <a class="btn btn-secondary" href="{% url 'network:directory' %}">Browse directory</a>
+    </div>
+</div>
+
+{% endblock %}

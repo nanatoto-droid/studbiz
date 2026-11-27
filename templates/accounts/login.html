@@ -1,25 +1,52 @@
 {% extends "base.html" %}
-{% block title %}Login{% endblock %}
+{% block title %}Sign in{% endblock %}
 {% block content %}
-<div class="card" style="max-width:420px;margin:0 auto;">
-    <h1>Log in</h1>
-    <form method="post" novalidate>
-        {% csrf_token %}
-        {% if form.non_field_errors %}
-            <div class="message error">{{ form.non_field_errors }}</div>
-        {% endif %}
-        <p>
-            <label for="{{ form.username.id_for_label }}">Username</label>
-            {{ form.username }}
+
+<div class="auth-wrap">
+    <aside class="auth-side">
+        <div>
+            <a href="{% url 'accounts:home' %}" class="brand" style="text-decoration:none;">
+                <span class="brand-mark">SB</span>
+                <span class="brand-text">StudentBiz<span class="brand-dot">.</span>KE</span>
+            </a>
+            <h2 style="margin-top:24px;">Welcome back.</h2>
+            <p>Pick up where you left off — your products, sales, and partner requests are waiting.</p>
+        </div>
+        <ul>
+            <li>Track sales and expenses in KES</li>
+            <li>Low-stock alerts on your dashboard</li>
+            <li>Discover approved student businesses</li>
+            <li>Partner only with accepted requests</li>
+        </ul>
+    </aside>
+
+    <section class="auth-card">
+        <a class="auth-back" href="{% url 'accounts:home' %}">&larr; Back to homepage</a>
+        <h1>Sign in</h1>
+        <p class="lead">Use the username and password you registered with.</p>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="message error">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <p>
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}<span class="field-error">{{ form.username.errors|striptags }}</span>{% endif %}
+            </p>
+            <p>
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}<span class="field-error">{{ form.password.errors|striptags }}</span>{% endif %}
+            </p>
+            <button type="submit">Sign in</button>
+        </form>
+
+        <p class="form-footer">
+            New here? <a href="{% url 'accounts:register' %}">Create your account</a>.
         </p>
-        <p>
-            <label for="{{ form.password.id_for_label }}">Password</label>
-            {{ form.password }}
-        </p>
-        <button type="submit">Log in</button>
-    </form>
-    <p class="muted" style="margin-top:16px;">
-        New here? <a href="{% url 'accounts:register' %}">Register</a>.
-    </p>
+    </section>
 </div>
+
 {% endblock %}

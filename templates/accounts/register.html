@@ -1,32 +1,49 @@
 {% extends "base.html" %}
-{% block title %}Register{% endblock %}
+{% block title %}Create account{% endblock %}
 {% block content %}
-<div class="card">
-    <h1>Register your student business</h1>
-    <p class="muted">All fields except description are required. After you register, your business will be reviewed by an administrator.</p>
 
-    <form method="post" novalidate>
-        {% csrf_token %}
+<div class="auth-wrap">
+    <aside class="auth-side">
+        <div>
+            <a href="{% url 'accounts:home' %}" class="brand" style="text-decoration:none;">
+                <span class="brand-mark">SB</span>
+                <span class="brand-text">StudentBiz<span class="brand-dot">.</span>KE</span>
+            </a>
+            <h2 style="margin-top:24px;">Join Kenyan student businesses.</h2>
+            <p>Step 1 of 2 — create your account. Step 2 asks for your business details.</p>
+        </div>
+        <ul>
+            <li>All prices and amounts in KES</li>
+            <li>Each owner sees only their own records</li>
+            <li>Phone visible only between accepted partners</li>
+            <li>Free, simple, built for students</li>
+        </ul>
+    </aside>
 
-        {% if form.non_field_errors %}
-            <div class="message error">{{ form.non_field_errors }}</div>
-        {% endif %}
+    <section class="auth-card">
+        <a class="auth-back" href="{% url 'accounts:home' %}">&larr; Back to homepage</a>
+        <h1>Create your account</h1>
+        <p class="lead">Just the basics — you'll add your business next.</p>
 
-        {% for field in form %}
-            <p>
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}
-                    <span class="message error">{{ field.errors|striptags }}</span>
-                {% endif %}
-            </p>
-        {% endfor %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="message error">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+                <p>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+                </p>
+            {% endfor %}
+            <button type="submit">Create account</button>
+        </form>
 
-        <button type="submit">Register</button>
-    </form>
-
-    <p class="muted" style="margin-top:16px;">
-        Already registered? <a href="{% url 'accounts:login' %}">Log in</a>.
-    </p>
+        <p class="form-footer">
+            Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>.
+        </p>
+    </section>
 </div>
+
 {% endblock %}

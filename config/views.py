@@ -1,6 +1,4 @@
 # config/views.py
-# Custom error pages.
-
 from django.shortcuts import render
 
 def custom_404(request, exception):

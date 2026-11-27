@@ -9,7 +9,7 @@
             <p>
                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                 {{ field }}
-                {% if field.errors %}<span class="message error">{{ field.errors|striptags }}</span>{% endif %}
+                {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
             </p>
         {% endfor %}
         <button type="submit">Save expense</button>

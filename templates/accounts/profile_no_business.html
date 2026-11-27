@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="card" style="max-width:640px;margin:40px auto;text-align:center;">
+    <h1>You're in — no business yet</h1>
+    <p class="muted" style="font-size:1.02rem;">
+        You can browse the directory, view other businesses, and explore the platform right now.
+        When you're ready to start your own business, click the button below.
+    </p>
+    <div class="actions" style="justify-content:center;margin-top:20px;">
+        <a class="btn btn-mint" href="{% url 'accounts:setup_business' %}">Start your business</a>
+        <a class="btn btn-secondary" href="{% url 'network:directory' %}">Browse directory</a>
+    </div>
+</div>
+{% endblock %}

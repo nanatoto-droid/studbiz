@@ -1,6 +1,4 @@
 # accounts/views.py
-# Register, login, logout, and profile view/edit.
-
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -8,12 +6,32 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import transaction
 
-from .forms import RegisterForm, LoginForm, ProfileForm
+from .forms import RegisterForm, LoginForm, SetupBusinessForm, ProfileForm
 from business.models import Business
 
 
+def home(request):
+    """Public homepage for guests; redirect logged-in users."""
+    if request.user.is_authenticated:
+        if request.user.is_staff:
+            return redirect("/admin/")
+        if hasattr(request.user, "business"):
+            return redirect("business:dashboard")
+        return redirect("network:directory")
+
+    featured = (
+        Business.objects.filter(is_approved=True)
+        .order_by("-created_at")[:9]
+    )
+    total_approved = Business.objects.filter(is_approved=True).count()
+    return render(request, "home.html", {
+        "featured": featured,
+        "total_approved": total_approved,
+    })
+
+
 def register(request):
-    """Create a User + Business atomically. Business starts unapproved."""
+    """Create only the User, log them in, and send them to the directory."""
     if request.user.is_authenticated:
         return redirect("business:dashboard")
 
@@ -29,29 +47,45 @@ def register(request):
                         first_name=data["first_name"],
                         last_name=data["last_name"],
                     )
-                    Business.objects.create(
-                        owner=user,
-                        name=data["business_name"],
-                        category=data["category"],
-                        university=data["university"],
-                        phone=data["phone"],
-                        description=data["description"] or "",
-                        is_approved=False,
-                    )
             except Exception:
                 messages.error(request, "Registration failed. Please try again.")
                 return render(request, "accounts/register.html", {"form": form})
 
+            login(request, user)
             messages.success(
                 request,
-                "Registration successful. Your business is pending approval.",
+                "Account created. You can browse the directory now, "
+                "and set up your business whenever you're ready.",
             )
-            return redirect("accounts:login")
+            return redirect("network:directory")
     else:
         form = RegisterForm()
 
+    # THIS is the missing line that was causing the error:
     return render(request, "accounts/register.html", {"form": form})
 
+@login_required
+def setup_business(request):
+    """Create the user's Business. Optional — users may skip and come back later."""
+    if hasattr(request.user, "business"):
+        return redirect("business:dashboard")
+
+    if request.method == "POST":
+        form = SetupBusinessForm(request.POST, request.FILES)
+        if form.is_valid():
+            biz = form.save(commit=False)
+            biz.owner = request.user
+            biz.is_approved = False
+            biz.save()
+            messages.success(
+                request,
+                "Business created. It is now pending approval by an administrator.",
+            )
+            return redirect("business:dashboard")
+    else:
+        form = SetupBusinessForm()
+
+    return render(request, "accounts/setup_business.html", {"form": form})
 
 def login_view(request):
     """Authenticate. Refuse deactivated accounts. Staff go to /admin/."""
@@ -62,8 +96,6 @@ def login_view(request):
         form = LoginForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
-            # Deactivated accounts are refused by ModelBackend already, but
-            # double-check to give a friendly message.
             if not user.is_active:
                 messages.error(request, "This account has been deactivated.")
                 return render(request, "accounts/login.html", {"form": form})
@@ -71,6 +103,8 @@ def login_view(request):
             messages.success(request, f"Welcome back, {user.username}.")
             if user.is_staff:
                 return redirect("/admin/")
+            if not hasattr(user, "business"):
+                return redirect("network:directory")
             return redirect("business:dashboard")
         else:
             messages.error(request, "Invalid username or password.")
@@ -81,7 +115,6 @@ def login_view(request):
 
 
 def logout_view(request):
-    """Log the user out (POST preferred; GET also allowed for convenience)."""
     if request.method == "POST" or request.user.is_authenticated:
         logout(request)
         messages.info(request, "You have been logged out.")
@@ -90,34 +123,30 @@ def logout_view(request):
 
 @login_required
 def profile_view(request):
-    """View or edit the owner's business profile. Staff without a Business
-    are redirected to admin with a friendly message."""
+    """View or edit the owner's business profile. Shows a prompt if none yet."""
     business = getattr(request.user, "business", None)
+
     if business is None:
         if request.user.is_staff:
             messages.info(request, "Staff accounts use the admin site for management.")
             return redirect("/admin/")
-        messages.error(request, "No business profile found for this account.")
-        return redirect("accounts:login")
+        return render(request, "accounts/profile_no_business.html")
 
     if request.method == "POST":
-        form = ProfileForm(request.POST, instance=business)
+        form = ProfileForm(request.POST, request.FILES, instance=business)
         if form.is_valid():
-            form.save()
+            obj = form.save(commit=False)
+            if "image" in request.FILES:
+                from django.utils import timezone
+                obj.image_uploaded_at = timezone.now()
+            obj.save()
             messages.success(request, "Profile updated.")
             return redirect("accounts:profile")
     else:
         form = ProfileForm(instance=business)
 
-    return render(
-        request,
-        "accounts/profile.html",
-        {"form": form, "business": business},
-    )
-def home(request):
-    """Root URL: send logged-in users to the dashboard, others to login."""
-    if request.user.is_authenticated:
-        if request.user.is_staff:
-            return redirect("/admin/")
-        return redirect("business:dashboard")
-    return redirect("accounts:login")
+    return render(request, "accounts/profile.html", {"form": form, "business": business})
+
+def about(request):
+    """Information page about the platform."""
+    return render(request, "about.html")
