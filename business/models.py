@@ -21,6 +21,7 @@ class Business(models.Model):
         related_name="business",
     )
     name = models.CharField(max_length=150)
+    registration_number = models.CharField(max_length=100, blank=True, null=True, help_text="e.g. Business Registration or Club Membership Number")
     category = models.CharField(max_length=30, choices=CATEGORY_CHOICES)
     university = models.CharField(max_length=150)
     phone = models.CharField(max_length=20)

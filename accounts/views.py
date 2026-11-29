@@ -1,14 +1,19 @@
 # accounts/views.py
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import transaction
-
-from .forms import RegisterForm, LoginForm, SetupBusinessForm, ProfileForm
+from .forms import RegisterForm, LoginForm, SetupBusinessForm, ProfileForm, FeedbackForm
 from business.models import Business
-
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from business.models import Business
+from network.models import Feedback
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.models import User
+from network.models import PartnershipRequest, Feedback
 
 def home(request):
     """Public homepage for guests; redirect logged-in users."""
@@ -87,8 +92,8 @@ def setup_business(request):
 
     return render(request, "accounts/setup_business.html", {"form": form})
 
+
 def login_view(request):
-    """Authenticate. Refuse deactivated accounts. Staff go to /admin/."""
     if request.user.is_authenticated:
         return redirect("business:dashboard")
 
@@ -101,8 +106,11 @@ def login_view(request):
                 return render(request, "accounts/login.html", {"form": form})
             login(request, user)
             messages.success(request, f"Welcome back, {user.username}.")
+            
+            # --- CHANGE HERE: Direct staff to the custom dashboard ---
             if user.is_staff:
-                return redirect("/admin/")
+                return redirect("business:admin_dashboard")
+                
             if not hasattr(user, "business"):
                 return redirect("network:directory")
             return redirect("business:dashboard")
@@ -113,40 +121,91 @@ def login_view(request):
 
     return render(request, "accounts/login.html", {"form": form})
 
-
 def logout_view(request):
     if request.method == "POST" or request.user.is_authenticated:
         logout(request)
         messages.info(request, "You have been logged out.")
     return redirect("accounts:login")
 
-
 @login_required
 def profile_view(request):
-    """View or edit the owner's business profile. Shows a prompt if none yet."""
-    business = getattr(request.user, "business", None)
+    """Universal profile view for admins, buyers, and business owners."""
+    user = request.user
+    business = getattr(user, "business", None)
 
-    if business is None:
-        if request.user.is_staff:
-            messages.info(request, "Staff accounts use the admin site for management.")
-            return redirect("/admin/")
-        return render(request, "accounts/profile_no_business.html")
+    # 1. Admin/Staff Profile
+    if user.is_staff:
+        return render(request, "accounts/profile_admin.html", {"user": user})
 
-    if request.method == "POST":
-        form = ProfileForm(request.POST, request.FILES, instance=business)
-        if form.is_valid():
-            obj = form.save(commit=False)
-            if "image" in request.FILES:
-                from django.utils import timezone
-                obj.image_uploaded_at = timezone.now()
-            obj.save()
-            messages.success(request, "Profile updated.")
-            return redirect("accounts:profile")
-    else:
-        form = ProfileForm(instance=business)
+    # 2. Business Owner Profile (Editing)
+    if business is not None:
+        if request.method == "POST":
+            form = ProfileForm(request.POST, request.FILES, instance=business)
+            if form.is_valid():
+                obj = form.save(commit=False)
+                if "image" in request.FILES:
+                    from django.utils import timezone
+                    obj.image_uploaded_at = timezone.now()
+                obj.save()
+                messages.success(request, "Business profile updated.")
+                return redirect("accounts:profile")
+        else:
+            form = ProfileForm(instance=business)
+        return render(request, "accounts/profile_owner.html", {"form": form, "business": business})
 
-    return render(request, "accounts/profile.html", {"form": form, "business": business})
+    # 3. Plain Student / Buyer Profile (No business yet)
+    return render(request, "accounts/profile_buyer.html", {"user": user})
 
 def about(request):
     """Information page about the platform."""
     return render(request, "about.html")
+
+def contact(request):
+    """Public feedback and contact page."""
+    if request.method == "POST":
+        form = FeedbackForm(request.POST)
+        if form.is_valid():
+            Feedback.objects.create(
+                name=form.cleaned_data["name"],
+                email=form.cleaned_data["email"],
+                message=form.cleaned_data["message"]
+            )
+            messages.success(request, "Thank you! Your feedback has been received and will be reviewed by the admin.")
+            return redirect("accounts:contact")
+    else:
+        form = FeedbackForm()
+
+    return render(request, "contact.html", {"form": form})
+
+login_required
+@user_passes_test(lambda u: u.is_staff)
+def admin_dashboard(request):
+    """A custom dashboard for staff to manage the platform."""
+    total_users = User.objects.count()
+    total_businesses = Business.objects.count()
+    pending_businesses = Business.objects.filter(is_approved=False)
+    
+    # NEW: Get partnership requests and feedback
+    pending_requests = PartnershipRequest.objects.filter(status="Pending")
+    recent_feedback = Feedback.objects.filter(is_resolved=False).order_by("-created_at")[:5]
+
+    context = {
+        "total_users": total_users,
+        "total_businesses": total_businesses,
+        "pending_businesses": pending_businesses,
+        "pending_requests": pending_requests,
+        "recent_feedback": recent_feedback,
+    }
+    return render(request, "business/admin_dashboard.html", context)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff)
+def approve_business(request, pk):
+    """Allows admins to approve a business directly from the dashboard."""
+    biz = get_object_or_404(Business, pk=pk)
+    if request.method == "POST":
+        biz.is_approved = True
+        biz.save()
+        messages.success(request, f"Business '{biz.name}' has been approved.")
+    return redirect("business:admin_dashboard")

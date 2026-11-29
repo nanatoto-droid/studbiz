@@ -69,7 +69,6 @@ def directory(request):
         "is_public_view": viewer is None,
     })
 
-
 def directory_detail(request, pk):
     viewer = _viewer_business(request)
     target = get_object_or_404(Business, pk=pk)
@@ -84,13 +83,18 @@ def directory_detail(request, pk):
             sender=viewer, receiver=target, status="Pending"
         ).exists()
 
+    # NEW: Fetch the products this business is selling
+    products = target.products.all().order_by("name")
+
     return render(request, "network/directory_detail.html", {
         "target": target,
         "show_phone": show_phone,
         "already_pending": already_pending,
         "is_self": viewer is not None and viewer.id == target.id,
         "viewer_is_authenticated": viewer is not None,
+        "products": products,  # <-- Pass products to the template
     })
+
 
 
 @login_required

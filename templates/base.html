@@ -15,45 +15,63 @@
                 <span class="brand-text">StudentBiz<span class="brand-dot">.</span>KE</span>
             </a>
 
-            {% if user.is_authenticated and not user.is_staff %}
-                <nav class="main-nav">
-                    <a href="{% url 'accounts:about' %}">About</a>
-                    <a href="{% url 'business:dashboard' %}">Dashboard</a>
-                    <a href="{% url 'business:product_list' %}">Products</a>
-                    <a href="{% url 'business:sale_list' %}">Sales</a>
-                    <a href="{% url 'business:expense_list' %}">Expenses</a>
-                    <a href="{% url 'network:directory' %}">Directory</a>
-                    <a href="{% url 'network:request_list' %}">
-                        Requests{% if pending_requests_count %} <span class="nav-badge">{{ pending_requests_count }}</span>{% endif %}
-                    </a>
-                    <a href="{% url 'accounts:profile' %}">Profile</a>
-                    {% if not user.business %}
-                    <a href="{% url 'accounts:setup_business' %}" class="nav-cta">Start business</a>
-                    {% endif %}
-                    <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
-                        {% csrf_token %}
-                        <button type="submit" class="link-button">Logout</button>
-                    </form>
-                </nav>
-            {% elif user.is_authenticated and user.is_staff %}
-                <nav class="main-nav">
-                    <a href="/admin/">Admin</a>
-                    <a href="{% url 'network:directory' %}">Directory</a>
-                    <a href="{% url 'accounts:profile' %}">Profile</a>
-                    <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
-                        {% csrf_token %}
-                        <button type="submit" class="link-button">Logout</button>
-                    </form>
-                </nav>
+            {% if user.is_authenticated %}
+                
+                {% if not user.is_staff %}
+                    <nav class="main-nav">
+                        <!-- Home, About, Contact for EVERYONE -->
+                        <a href="{% url 'accounts:home' %}">Home</a>
+                        <a href="{% url 'accounts:about' %}">About</a>
+                        <a href="{% url 'accounts:contact' %}">Contact</a>
+                        
+                        <!-- Extra links ONLY for Business Owners -->
+                        {% if user.business %}
+                            <a href="{% url 'business:dashboard' %}">Dashboard</a>
+                            <a href="{% url 'business:product_list' %}">Products</a>
+                            <a href="{% url 'business:sale_list' %}">Sales</a>
+                            <a href="{% url 'business:expense_list' %}">Expenses</a>
+                            <a href="{% url 'network:directory' %}">Directory</a>
+                            <a href="{% url 'network:request_list' %}">
+                                Requests{% if pending_requests_count %} <span class="nav-badge">{{ pending_requests_count }}</span>{% endif %}
+                            </a>
+                        {% else %}
+                            <!-- If no business, they can still browse the directory -->
+                            <a href="{% url 'network:directory' %}">Directory</a>
+                        {% endif %}
+                        
+                        <a href="{% url 'accounts:profile' %}">Profile</a>
+                        
+                        <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+                            {% csrf_token %}
+                            <button type="submit" class="link-button">Logout</button>
+                        </form>
+                    </nav>
+
+                {% else %}
+                    <!-- ADMIN NAVBAR -->
+                    <nav class="main-nav">
+                        <a href="{% url 'business:admin_dashboard' %}">Admin Dashboard</a>
+                        <a href="{% url 'network:directory' %}">Directory</a>
+                        <a href="{% url 'accounts:profile' %}">Admin Profile</a>
+                        <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+                            {% csrf_token %}
+                            <button type="submit" class="link-button">Logout</button>
+                        </form>
+                    </nav>
+                {% endif %}
+
             {% else %}
+                <!-- GUEST NAVBAR -->
                 <nav class="main-nav">
                     <a href="{% url 'accounts:home' %}">Home</a>
                     <a href="{% url 'network:directory' %}">Directory</a>
                     <a href="{% url 'accounts:about' %}">About</a>
+                    <a href="{% url 'accounts:contact' %}">Contact</a>
                     <a href="{% url 'accounts:login' %}" class="nav-ghost">Sign in</a>
                     <a href="{% url 'accounts:register' %}" class="nav-cta">Get started</a>
                 </nav>
             {% endif %}
+            
         </div>
     </header>
 
@@ -65,6 +83,7 @@
                 {% endfor %}
             </ul>
         {% endif %}
+        
         {% block content %}{% endblock %}
     </main>
 

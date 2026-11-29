@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+<div class="flex-between" style="margin-bottom: 32px;">
+    <h1 style="margin: 0;">System Administration</h1>
+    <span class="tag tag-sky">Staff Only</span>
+</div>
+
+<div class="stat-grid">
+    <div class="stat">
+        <div class="label">Total Users</div>
+        <div class="value">{{ total_users }}</div>
+    </div>
+    <div class="stat">
+        <div class="label">Total Businesses</div>
+        <div class="value">{{ total_businesses }}</div>
+    </div>
+    <div class="stat">
+        <div class="label">Pending Approvals</div>
+        <div class="value" style="color: var(--scarlet);">{{ pending_businesses.count }}</div>
+    </div>
+</div>
+
+<!-- USER MANAGEMENT -->
+<div class="card">
+    <h2>User Management</h2>
+    <p class="muted">Approve users or deactivate accounts directly from here.</p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in all_users %}
+                    <tr>
+                        <td>{{ u.username }}</td>
+                        <td>{{ u.first_name }} {{ u.last_name }}</td>
+                        <td>{% if u.is_staff %}Admin{% else %}Student{% endif %}</td>
+                        <td>
+                            {% if u.is_active %}
+                                <span style="color: #4CAF50;">Active</span>
+                            {% else %}
+                                <span style="color: var(--scarlet);">Deactivated</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="/admin/auth/user/{{ u.id }}/change/" class="btn btn-small btn-secondary" target="_blank">Manage</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PENDING BUSINESSES -->
+<div class="card">
+    <h2>Pending Business Approvals</h2>
+    {% if pending_businesses %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Business</th>
+                        <th>Owner</th>
+                        <th>Category</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for biz in pending_businesses %}
+                        <tr>
+                            <td>{{ biz.name }}</td>
+                            <td>{{ biz.owner.username }}</td>
+                            <td>{{ biz.category }}</td>
+                            <td>
+                                <form method="post" action="{% url 'business:approve_business' biz.id %}" style="margin:0;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-small btn-mint">Approve Now</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty"><strong>No pending approvals.</strong></div>
+    {% endif %}
+</div>
+
+<!-- PENDING PARTNERSHIP REQUESTS -->
+<div class="card">
+    <h2>Pending Partnership Requests</h2>
+    {% if pending_requests %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>From</th><th>To</th><th>Message</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for req in pending_requests %}
+                        <tr>
+                            <td>{{ req.sender.name }}</td>
+                            <td>{{ req.receiver.name }}</td>
+                            <td>{{ req.message|default:"(no message)" }}</td>
+                            <td>{{ req.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty"><strong>No pending requests.</strong></div>
+    {% endif %}
+</div>
+
+<!-- RECENT FEEDBACK -->
+<div class="card">
+    <h2>Recent Feedback</h2>
+    {% if recent_feedback %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for fb in recent_feedback %}
+                        <tr>
+                            <td>{{ fb.name }}</td>
+                            <td>{{ fb.email }}</td>
+                            <td>{{ fb.message|truncatechars:60 }}</td>
+                            <td>{{ fb.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty"><strong>No unread feedback.</strong></div>
+    {% endif %}
+</div>
+
+{% endblock %}

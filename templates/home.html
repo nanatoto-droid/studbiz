@@ -2,6 +2,7 @@
 {% block title %}StudentBiz KE — Grow your student business{% endblock %}
 {% block content %}
 
+<!-- HERO -->
 <section class="hero">
     <div class="hero-content">
         <h1 class="hero-title">
@@ -23,9 +24,36 @@
     </div>
 </section>
 
+<!-- CAROUSEL (Add your images in the background-image inline styles below) -->
+<div class="carousel-container">
+    <div class="carousel-track">
+        <!-- SLIDE 1 -->
+        <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1533900298318-6b8da08a523e?q=80&w=1000&auto=format&fit=crop');">
+            <div class="carousel-text">
+                <h3>Connecting Campus Businesses</h3>
+                <p>Find partners for delivery, supplies, and shared marketing.</p>
+            </div>
+        </div>
+        <!-- SLIDE 2 -->
+        <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=1000&auto=format&fit=crop');">
+            <div class="carousel-text">
+                <h3>Track Every Sale</h3>
+                <p>Watch your stock reduce automatically and monitor your profits.</p>
+            </div>
+        </div>
+        <!-- SLIDE 3 -->
+        <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1000&auto=format&fit=crop');">
+            <div class="carousel-text">
+                <h3>Build Your Empire</h3>
+                <p>Use data and graphs to make smarter business decisions.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="section-heading">
     <h2>Businesses signing up</h2>
-    <p>Approved student businesses on the platform right now.</p>
+    <p class="muted">Approved student businesses on the platform right now.</p>
 </div>
 
 {% if featured %}
@@ -69,12 +97,12 @@
     <div class="business-card" style="padding: 32px;">
         <span class="tag tag-sky" style="margin-bottom: 16px;">Management</span>
         <h3>Know your numbers</h3>
-        <p class="business-desc" style="margin-left:0; margin-right:0; margin-bottom:0;">Sales, expenses, and net profit for week, month, and all time — in one dashboard.</p>
+        <p class="business-desc" style="margin-left:0; margin-right:0; margin-bottom:0;">Sales, expenses, and net profit for week, month, and all time — complete with visual graphs and bar charts.</p>
     </div>
     <div class="business-card" style="padding: 32px;">
         <span class="tag tag-sky" style="margin-bottom: 16px;">Stock</span>
         <h3>Never oversell</h3>
-        <p class="business-desc" style="margin-left:0; margin-right:0; margin-bottom:0;">Sales reduce stock automatically. Low-stock alerts tell you what to restock.</p>
+        <p class="business-desc" style="margin-left:0; margin-right:0; margin-bottom:0;">Sales reduce stock automatically. Low-stock alerts tell you what to restock before you run out.</p>
     </div>
     <div class="business-card" style="padding: 32px;">
         <span class="tag tag-sky" style="margin-bottom: 16px;">Networking</span>

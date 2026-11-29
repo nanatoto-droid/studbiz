@@ -6,14 +6,17 @@ from business.models import Business
 
 
 class RegisterForm(forms.Form):
-    """Only the user account. Business details come in the setup step."""
 
     first_name = forms.CharField(max_length=150, required=True)
     last_name = forms.CharField(max_length=150, required=True)
     username = forms.CharField(max_length=150, required=True)
-    password = forms.CharField(widget=forms.PasswordInput, required=True)
+    password = forms.CharField(
+        widget=forms.PasswordInput, 
+        required=True,
+        help_text="Your password must be at least 8 characters long, cannot be entirely numeric, and cannot be a commonly used password."
+    )
     password_confirm = forms.CharField(widget=forms.PasswordInput, required=True)
-
+    
     def clean_username(self):
         username = self.cleaned_data["username"].strip()
         if User.objects.filter(username__iexact=username).exists():
@@ -34,7 +37,7 @@ class SetupBusinessForm(forms.ModelForm):
 
     class Meta:
         model = Business
-        fields = ["name", "category", "university", "phone", "description", "image"]
+        fields = ["name", "category", "university", "phone", "description", "image", "registration_number"]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
         }
@@ -56,7 +59,12 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = Business
-        fields = ["name", "category", "university", "phone", "description", "image"]
+        fields = ["name", "category", "university", "phone", "description", "image", "registration_number"]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
         }
+
+class FeedbackForm(forms.Form):
+    name = forms.CharField(max_length=150, required=True)
+    email = forms.EmailField(required=True)
+    message = forms.CharField(widget=forms.Textarea(attrs={"rows": 5}), required=True)       

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Admin Profile{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 40px auto; text-align: center;">
+    <span class="tag tag-sky" style="background: var(--scarlet); margin-bottom: 16px;">Administrator</span>
+    <h1>Hello, {{ user.username }}</h1>
+    <p class="muted" style="font-size: 1.1rem; margin-bottom: 24px;">
+        You are logged in as a System Administrator. You have full access to manage businesses, approve listings, and view platform reports.
+    </p>
+    <div class="actions" style="justify-content: center;">
+        <a href="{% url 'business:admin_dashboard' %}" class="btn btn-mint">Go to Admin Dashboard</a>
+        <a href="{% url 'network:directory' %}" class="btn btn-secondary">View Public Directory</a>
+    </div>
+</div>
+{% endblock %}

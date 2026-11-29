@@ -2,7 +2,7 @@
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 
-<div class="flex-between" style="margin-bottom:8px;">
+<div class="flex-between" style="margin-bottom:20px;">
     <div>
         <h1 style="margin-bottom:4px;">{{ business.name }}</h1>
         <p class="muted" style="margin:0;">All amounts in KES &middot; {{ business.category }} &middot; {{ business.university }}</p>
@@ -15,25 +15,72 @@
     <a class="btn btn-secondary" href="{% url 'business:product_add' %}">Add product</a>
 </div>
 
-<h2>This week (from {{ week_start }})</h2>
-<div class="stat-grid">
-    <div class="stat"><div class="label">Sales</div><div class="value">KES {{ week_sales }}</div></div>
-    <div class="stat"><div class="label">Expenses</div><div class="value">KES {{ week_expenses }}</div></div>
-    <div class="stat"><div class="label">Net profit</div><div class="value">KES {{ week_net }}</div></div>
+<h2>All-Time Performance Chart</h2>
+<div class="card">
+    <div class="chart-container" style="height: 250px;">
+        <!-- Sales Bar -->
+        <div class="chart-bar-wrapper">
+            <div class="chart-bar" style="height: {% widthratio all_sales all_sales|add:all_expenses 100 %}%; background: var(--stone-blue);">
+                <span class="chart-value">KES {{ all_sales }}</span>
+            </div>
+            <div class="chart-label">Total Sales</div>
+        </div>
+        
+        <!-- Expenses Bar -->
+        <div class="chart-bar-wrapper">
+            <div class="chart-bar" style="height: {% widthratio all_expenses all_sales|add:all_expenses 100 %}%; background: var(--scarlet);">
+                <span class="chart-value">KES {{ all_expenses }}</span>
+            </div>
+            <div class="chart-label">Total Expenses</div>
+        </div>
+        
+        <!-- Net Profit Bar -->
+        <div class="chart-bar-wrapper">
+            <div class="chart-bar" style="height: {% widthratio all_net all_sales|add:all_expenses 100 %}%; background: var(--white);">
+                <span class="chart-value">KES {{ all_net }}</span>
+            </div>
+            <div class="chart-label">Net Profit</div>
+        </div>
+    </div>
 </div>
 
-<h2>This month (from {{ month_start }})</h2>
+<h2>Financial Summary</h2>
 <div class="stat-grid">
-    <div class="stat"><div class="label">Sales</div><div class="value">KES {{ month_sales }}</div></div>
-    <div class="stat"><div class="label">Expenses</div><div class="value">KES {{ month_expenses }}</div></div>
-    <div class="stat"><div class="label">Net profit</div><div class="value">KES {{ month_net }}</div></div>
+    <div class="stat">
+        <div class="label">Sales (All Time)</div>
+        <div class="value">KES {{ all_sales }}</div>
+    </div>
+    <div class="stat">
+        <div class="label">Expenses (All Time)</div>
+        <div class="value">KES {{ all_expenses }}</div>
+    </div>
+    <div class="stat">
+        <div class="label">Net Profit</div>
+        <div class="value">KES {{ all_net }}</div>
+    </div>
 </div>
 
-<h2>All time</h2>
-<div class="stat-grid">
-    <div class="stat"><div class="label">Sales</div><div class="value">KES {{ all_sales }}</div></div>
-    <div class="stat"><div class="label">Expenses</div><div class="value">KES {{ all_expenses }}</div></div>
-    <div class="stat"><div class="label">Net profit</div><div class="value">KES {{ all_net }}</div></div>
+<div class="card">
+    <h2>Stock Levels</h2>
+    {% if low_stock %}
+        <p class="muted" style="color: var(--scarlet); font-weight: bold;">Warning: You have products running low!</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Product</th><th>Stock</th><th>Reorder level</th></tr></thead>
+                <tbody>
+                    {% for p in low_stock %}
+                        <tr>
+                            <td>{{ p.name }}</td>
+                            <td style="color: var(--scarlet); font-weight: bold;">{{ p.stock }}</td>
+                            <td>{{ p.reorder_level }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">All products are above reorder level. Good job!</p>
+    {% endif %}
 </div>
 
 <div class="card">
@@ -51,37 +98,6 @@
         </div>
     {% else %}
         <p class="muted">No sales yet.</p>
-    {% endif %}
-</div>
-
-<div class="card">
-    <h2>Low-stock products</h2>
-    {% if low_stock %}
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Product</th><th>Stock</th><th>Reorder level</th></tr></thead>
-                <tbody>
-                    {% for p in low_stock %}
-                        <tr><td>{{ p.name }}</td><td>{{ p.stock }}</td><td>{{ p.reorder_level }}</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <p class="muted">All products are above reorder level.</p>
-    {% endif %}
-</div>
-
-<div class="card">
-    <h2>Suggested businesses</h2>
-    {% if suggested %}
-        <ul>
-            {% for b in suggested %}
-                <li><a href="{% url 'network:directory_detail' b.id %}">{{ b.name }}</a> &mdash; {{ b.category }} &mdash; {{ b.university }}</li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p class="muted">No suggestions right now.</p>
     {% endif %}
 </div>
 

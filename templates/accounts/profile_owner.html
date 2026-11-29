@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>My Profile</h1>
+    <p class="muted">Manage your business details and personal information.</p>
+
+    <div class="stat-grid" style="margin-bottom:24px;">
+        <div class="stat">
+            <div class="label">Owner Name</div>
+            <div class="value" style="font-size:1.2rem;">{{ user.first_name }} {{ user.last_name }}</div>
+        </div>
+        <div class="stat">
+            <div class="label">Username</div>
+            <div class="value" style="font-size:1.2rem;">{{ user.username }}</div>
+        </div>
+        <div class="stat">
+            <div class="label">Business Status</div>
+            <div class="value" style="font-size:1.2rem;">{% if business.is_approved %}Approved{% else %}Pending approval{% endif %}</div>
+        </div>
+    </div>
+
+    <h2>Business Details</h2>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if business.has_image %}
+            <div style="margin-bottom:16px;">
+                <p class="muted" style="margin-bottom:6px;">Current image:</p>
+                <img src="{{ business.image_url }}" alt="{{ business.name }}" style="max-height:140px;border-radius:4px;border:1px solid var(--line);">
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <p>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+            </p>
+        {% endfor %}
+        <button type="submit">Save changes</button>
+    </form>
+</div>
+{% endblock %}

@@ -13,20 +13,19 @@
             <tbody>
                 {% for p in products %}
                     <tr>
-                        <td style="display:flex;align-items:center;gap:10px;">
-    {% if p.image %}
-        <img src="{{ p.image.url }}" alt="{{ p.name }}"
-             style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);">
-    {% else %}
-        <span style="width:44px;height:44px;border-radius:8px;
-                     background:linear-gradient(135deg,#d6f2e3,#d6e7ff);
-                     display:inline-grid;place-items:center;color:#0f3b5f;font-weight:800;">
-            {{ p.name|slice:":1"|upper }}
-        </span>
-    {% endif %}
-    <span>{{ p.name }}</span>
-</td>
-                        <td>{{ p.selling_price }}</td><td>{{ p.stock }}</td><td>{{ p.reorder_level }}</td>
+                        <td style="display:flex; align-items:center; gap:12px;">
+                            {% if p.image %}
+                                <img src="{{ p.image.url }}" alt="{{ p.name }}" style="width:50px; height:50px; object-fit:cover; border-radius:4px;">
+                            {% else %}
+                                <div style="width:50px; height:50px; background:var(--egyptian-blue); border:1px solid var(--stone-blue); border-radius:4px; display:grid; place-items:center; font-weight:900; color:var(--white);">
+                                    {{ p.name|slice:":1"|upper }}
+                                </div>
+                            {% endif %}
+                            <span>{{ p.name }}</span>
+                        </td>
+                        <td>{{ p.selling_price }}</td>
+                        <td>{{ p.stock }}</td>
+                        <td>{{ p.reorder_level }}</td>
                         <td class="actions">
                             <a class="btn btn-small" href="{% url 'business:product_edit' p.id %}">Edit</a>
                             <a class="btn btn-small btn-danger" href="{% url 'business:product_delete' p.id %}">Delete</a>

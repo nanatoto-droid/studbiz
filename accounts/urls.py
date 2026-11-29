@@ -12,4 +12,8 @@ urlpatterns = [
     path("setup-business/", views.setup_business, name="setup_business"),
     path("profile/", views.profile_view, name="profile"),
     path("about/", views.about, name="about"),
+    path("contact/", views.contact, name="contact"),
+        path("admin-dashboard/", views.admin_dashboard, name="admin_dashboard"),
+    path("admin-dashboard/approve/<int:pk>/", views.approve_business, name="approve_business"),
+
 ]

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 40px auto; text-align: center;">
+    <span class="tag tag-sky" style="margin-bottom: 16px;">Student Account</span>
+    <h1>Hello, {{ user.first_name }} {{ user.last_name }}</h1>
+    <p class="muted" style="font-size: 1.1rem; margin-bottom: 24px;">
+        You are currently browsing as a buyer. You haven't registered a business yet.
+    </p>
+    <div class="actions" style="justify-content: center;">
+        <a href="{% url 'accounts:setup_business' %}" class="btn btn-mint">Register a Business</a>
+        <a href="{% url 'network:directory' %}" class="btn btn-secondary">Browse Directory</a>
+    </div>
+</div>
+{% endblock %}

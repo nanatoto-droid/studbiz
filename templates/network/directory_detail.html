@@ -27,6 +27,50 @@
     {% endif %}
 </div>
 
+<!-- NEW: PRODUCTS LISTING -->
+<div class="card">
+    <h2>Products Available</h2>
+    {% if products %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price (KES)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in products %}
+                        <tr>
+                            <td style="display:flex; align-items:center; gap:12px;">
+                                {% if p.image %}
+                                    <img src="{{ p.image.url }}" alt="{{ p.name }}" style="width:40px; height:40px; object-fit:cover; border-radius:4px;">
+                                {% else %}
+                                    <div style="width:40px; height:40px; background:var(--egyptian-blue); border:1px solid var(--stone-blue); border-radius:4px; display:grid; place-items:center; font-weight:900; color:var(--white); font-size:0.8rem;">
+                                        {{ p.name|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+                                <span>{{ p.name }}</span>
+                            </td>
+                            <td>{{ p.selling_price }}</td>
+                            <td>
+                                {% if p.stock == 0 %}
+                                    <span style="color: var(--scarlet); font-weight: 700;">Out of stock</span>
+                                {% else %}
+                                    <span style="color: var(--stone-blue); font-weight: 700;">In stock ({{ p.stock }})</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">This business hasn't listed any products yet.</p>
+    {% endif %}
+</div>
+
 {% if not viewer_is_authenticated %}
     <div class="card">
         <h2>Want to connect?</h2>

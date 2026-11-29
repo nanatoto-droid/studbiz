@@ -6,11 +6,13 @@ from django.db import models, transaction
 from django.db.models import Sum
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.models import User
 from django.utils import timezone
 
 from .models import Business, Product, Sale, Expense
 from .forms import ProductForm, SaleForm, ExpenseForm
+from network.models import PartnershipRequest, Feedback
 
 
 def _own_business_or_none(request):
@@ -18,11 +20,9 @@ def _own_business_or_none(request):
 
 
 def _redirect_if_no_business(request):
-    """Return a redirect response if user has no business, else None."""
     if _own_business_or_none(request) is None:
         if request.user.is_staff:
-            messages.info(request, "Staff accounts use the admin site.")
-            return redirect("/admin/")
+            return redirect("business:admin_dashboard")
         messages.info(request, "Please set up your business profile first.")
         return redirect("accounts:setup_business")
     return None
@@ -45,6 +45,10 @@ def _start_of_week():
 def _start_of_month():
     return timezone.localdate().replace(day=1)
 
+
+# ---------------------------------------------------------------------------
+# Owner Views (Dashboard, Products, Sales, Expenses)
+# ---------------------------------------------------------------------------
 
 @login_required
 def dashboard(request):
@@ -87,7 +91,6 @@ def dashboard(request):
         if p.stock <= p.reorder_level
     ]
 
-    from network.models import PartnershipRequest
     already_sent = set(
         PartnershipRequest.objects.filter(sender=business).values_list("receiver_id", flat=True)
     )
@@ -122,7 +125,7 @@ def product_add(request):
     r = _redirect_if_no_business(request)
     if r: return r
     if request.method == "POST":
-        form = ProductForm(request.POST)
+        form = ProductForm(request.POST, request.FILES)
         if form.is_valid():
             product = form.save(commit=False)
             product.business = request.user.business
@@ -140,7 +143,7 @@ def product_edit(request, pk):
     if r: return r
     product = get_object_or_404(Product, pk=pk, business=request.user.business)
     if request.method == "POST":
-        form = ProductForm(request.POST, instance=product)
+        form = ProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             form.save()
             messages.success(request, "Product updated.")
@@ -280,3 +283,38 @@ def expense_delete(request, pk):
         messages.success(request, "Expense deleted.")
         return redirect("business:expense_list")
     return render(request, "business/expense_confirm_delete.html", {"expense": expense})
+
+
+# ---------------------------------------------------------------------------
+# Admin Views
+# ---------------------------------------------------------------------------
+@login_required
+@user_passes_test(lambda u: u.is_staff)
+def admin_dashboard(request):
+    total_users = User.objects.count()
+    total_businesses = Business.objects.count()
+    pending_businesses = Business.objects.filter(is_approved=False)
+    pending_requests = PartnershipRequest.objects.filter(status="Pending")
+    recent_feedback = Feedback.objects.filter(is_resolved=False).order_by("-created_at")[:5]
+    all_users = User.objects.all().order_by("-date_joined")
+
+    context = {
+        "total_users": total_users,
+        "total_businesses": total_businesses,
+        "pending_businesses": pending_businesses,
+        "pending_requests": pending_requests,
+        "recent_feedback": recent_feedback,
+        "all_users": all_users,
+    }
+    return render(request, "business/admin_dashboard.html", context)
+
+@login_required
+@user_passes_test(lambda u: u.is_staff)
+def approve_business(request, pk):
+    """Allows admins to approve a business directly from the dashboard."""
+    biz = get_object_or_404(Business, pk=pk)
+    if request.method == "POST":
+        biz.is_approved = True
+        biz.save()
+        messages.success(request, f"Business '{biz.name}' has been approved.")
+    return redirect("business:admin_dashboard")

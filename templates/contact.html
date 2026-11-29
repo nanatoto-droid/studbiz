@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Contact & Feedback{% endblock %}
+{% block content %}
+
+<div class="auth-wrap" style="grid-template-columns: 1fr 1.2fr; gap: 40px;">
+    <aside class="auth-side" style="border: 1px solid var(--stone-blue); padding: 40px; background: var(--egyptian-deep);">
+        <h2 style="margin-top:0;">Get in touch</h2>
+        <p style="color: var(--text-dim);">Whether you are a student business owner, a buyer, or an administrator, we are here to help.</p>
+        
+        <ul style="margin-top: 32px;">
+            <li><strong>Email:</strong> support@studentbiz.co.ke</li>
+            <li><strong>Phone:</strong> +254 700 000 000</li>
+            <li><strong>Location:</strong> Strathmore Institute, Nairobi</li>
+        </ul>
+
+        <div style="margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(99,156,197,0.2);">
+            <h3 style="font-size: 1.2rem; color: var(--white);">Need technical help?</h3>
+            <p style="color: var(--text-dim); font-size: 1rem;">If you have a question about how to register your business or how to record a sale, use the form to send us a message.</p>
+        </div>
+    </aside>
+
+    <section class="auth-card">
+        <a class="auth-back" href="{% url 'accounts:home' %}">&larr; Back to homepage</a>
+        <h1>Send Feedback</h1>
+        <p class="lead">Fill out the form below and we will get back to you.</p>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                <p>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+                </p>
+            {% endfor %}
+            <button type="submit">Submit Feedback</button>
+        </form>
+    </section>
+</div>
+
+{% endblock %}

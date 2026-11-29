@@ -27,16 +27,21 @@
 
         <form method="post" novalidate>
             {% csrf_token %}
-            {% if form.non_field_errors %}
-                <div class="message error">{{ form.non_field_errors }}</div>
-            {% endif %}
-            {% for field in form %}
+                        {% for field in form %}
                 <p>
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                     {{ field }}
-                    {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+                    {% if field.help_text %}
+                        <small class="muted" style="display: block; margin-top: 8px; font-size: 0.9rem; line-height: 1.4;">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+                    {% if field.errors %}
+                        <span class="field-error">{{ field.errors|striptags }}</span>
+                    {% endif %}
                 </p>
             {% endfor %}
+            
             <button type="submit">Create account</button>
         </form>
 
